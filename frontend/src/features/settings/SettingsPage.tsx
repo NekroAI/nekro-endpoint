@@ -66,15 +66,15 @@ function Section({
   icon?: ReactNode;
 }) {
   return (
-    <section className="rounded-lg bg-surface-0 shadow-[inset_0_0_0_1px_var(--line)]">
-      <header className="border-b border-line px-6 py-4">
+    <section className="min-w-0 rounded-lg bg-surface-0 shadow-[inset_0_0_0_1px_var(--line)]">
+      <header className="border-b border-line px-4 py-4 sm:px-6">
         <h2 className="flex items-center gap-2 text-sm font-medium">
           {icon}
           {title}
         </h2>
         {description && <p className="mt-1 text-xs leading-relaxed text-ink-3">{description}</p>}
       </header>
-      <div className="px-6 py-5">{children}</div>
+      <div className="px-4 py-5 sm:px-6">{children}</div>
     </section>
   );
 }

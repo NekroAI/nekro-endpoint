@@ -28,15 +28,15 @@ import { metaOf } from "./tools";
 
 function Section({ id, title, description, icon, children }: { id?: string; title: string; description?: ReactNode; icon: ReactNode; children: ReactNode }) {
   return (
-    <section id={id} className="scroll-mt-8 rounded-lg bg-surface-0 shadow-[inset_0_0_0_1px_var(--line)]">
-      <header className="border-b border-line px-6 py-4">
+    <section id={id} className="min-w-0 scroll-mt-8 rounded-lg bg-surface-0 shadow-[inset_0_0_0_1px_var(--line)]">
+      <header className="border-b border-line px-4 py-4 sm:px-6">
         <h2 className="flex items-center gap-2 text-sm font-medium">
           {icon}
           {title}
         </h2>
         {description && <p className="mt-1 text-xs leading-relaxed text-ink-3">{description}</p>}
       </header>
-      <div className="px-6 py-5">{children}</div>
+      <div className="px-4 py-5 sm:px-6">{children}</div>
     </section>
   );
 }
@@ -239,7 +239,7 @@ function McpSection() {
       icon={<Plug className="size-4 text-ink-3" />}
       description="任何支持 MCP（Streamable HTTP）的客户端都可以用你的管理密钥连接，获得与 Signal 相同的工具。写入类工具会标注为需要确认。"
     >
-      <div className="grid gap-3">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-3">
         <div className="flex min-w-0 items-center gap-1 rounded-sm bg-surface-1 py-1 pr-1 pl-3 shadow-[inset_0_0_0_1px_var(--line-strong)]">
           <code className="min-w-0 flex-1 truncate font-mono text-sm">{url}</code>
           <CopyButton value={url} label="复制地址" />
