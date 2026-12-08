@@ -79,7 +79,32 @@ function EndpointSheet({ listed }: { listed: EndpointView }) {
   const { data: detail } = useEndpointDetail(listed.id);
   // Detail is the freshest copy; the list entry renders instantly meanwhile.
   const endpoint = detail && detail.id === listed.id ? { ...detail, isPublished: listed.isPublished } : listed;
-  const { tab, setTab } = useWorkspace();
+  const { tab, setTab, setDirty } = useWorkspace();
+
+  // The draft lives here so switching tabs (which unmounts ContentTab) keeps unsaved edits.
+  const [draft, setDraft] = useState(endpoint.config);
+  const [savedAt, setSavedAt] = useState<string | null>(null);
+  const baseline = JSON.stringify(endpoint.config);
+  const draftBaseline = JSON.stringify(draft);
+  const dirty = draftBaseline !== baseline;
+
+  // The guard follows the draft, not the Content tab that happens to be mounted.
+  useEffect(() => {
+    setDirty(dirty);
+    return () => setDirty(false);
+  }, [dirty, setDirty]);
+
+  useEffect(() => {
+    setDraft(endpoint.config);
+    setSavedAt(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [endpoint.id]);
+  // Adopt server-side changes only while the local draft is clean.
+  useEffect(() => {
+    if (draftBaseline !== baseline) return;
+    if (JSON.stringify(draft) !== baseline) setDraft(endpoint.config);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [baseline]);
 
   return (
     <>
@@ -99,7 +124,17 @@ function EndpointSheet({ listed }: { listed: EndpointView }) {
           </TabsList>
         </div>
         <TabsContent value="content" className="min-h-0 flex-1">
-          {detail ? <ContentTab endpoint={endpoint} /> : <EditorPlaceholder />}
+          {detail ? (
+            <ContentTab
+              endpoint={endpoint}
+              draft={draft}
+              setDraft={setDraft}
+              savedAt={savedAt}
+              setSavedAt={setSavedAt}
+            />
+          ) : (
+            <EditorPlaceholder />
+          )}
         </TabsContent>
         <TabsContent value="settings" className="min-h-0 flex-1">
           <SettingsTab endpoint={endpoint} />
