@@ -113,6 +113,8 @@ export function CodeEditor({ value, onChange, language = "plaintext", readOnly, 
           wordWrap: "on",
           tabSize: 2,
           guides: { indentation: true },
+          // Pinned parent keys hid the first lines of the file being edited.
+          stickyScroll: { enabled: false },
           overviewRulerLanes: 0,
           hideCursorInOverviewRuler: true,
           scrollbar: { verticalScrollbarSize: 8, horizontalScrollbarSize: 8, useShadows: false },
