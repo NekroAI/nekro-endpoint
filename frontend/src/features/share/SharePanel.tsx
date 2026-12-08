@@ -41,7 +41,7 @@ export function SharePanel({ endpoint }: { endpoint: EndpointView }) {
   return (
     <div className="scrollbar-thin h-full overflow-y-auto pb-28">
       <Availability endpoint={endpoint} />
-      <section className="border-b border-line px-6 py-5">
+      <section className="border-b border-line px-4 py-5 sm:px-6">
         <div className="mb-2 flex items-center gap-2 text-xs font-medium text-ink-2">
           <Link2 className="size-3.5" /> 访问地址
         </div>
@@ -68,7 +68,7 @@ function Availability({ endpoint }: { endpoint: EndpointView }) {
     ? "端点已停用，访问会返回 503。"
     : "端点还是草稿，访问会返回 404。发布后链接和二维码才会生效。";
   return (
-    <div className="flex flex-wrap items-center gap-3 border-b border-line bg-caution-soft px-6 py-3 text-sm text-caution">
+    <div className="flex flex-wrap items-center gap-3 border-b border-line bg-caution-soft px-4 py-3 text-sm text-caution sm:px-6">
       <span className="flex-1">{reason}</span>
       {!endpoint.enabled ? (
         <Button
@@ -160,7 +160,7 @@ function ProtectedShare({ endpoint, baseUrl }: { endpoint: EndpointView; baseUrl
 
   if (endpoint.groups.length === 0) {
     return (
-      <section className="px-6 py-6 text-sm text-caution">
+      <section className="px-4 py-6 text-sm text-caution sm:px-6">
         这个端点受保护，但还没有关联任何权限组，因此没有人能访问。请先在「设置」中选择权限组。
       </section>
     );
@@ -181,7 +181,7 @@ function ProtectedShare({ endpoint, baseUrl }: { endpoint: EndpointView; baseUrl
 
   return (
     <>
-      <section className="border-b border-line px-6 py-5">
+      <section className="border-b border-line px-4 py-5 sm:px-6">
         <div className="mb-3 flex items-center justify-between">
           <div className="flex items-center gap-2 text-xs font-medium text-ink-2">
             <KeyRound className="size-3.5" /> 选择通行卡
@@ -236,7 +236,7 @@ function ProtectedShare({ endpoint, baseUrl }: { endpoint: EndpointView; baseUrl
       </section>
       {info && (
         <>
-          <section className="border-b border-line px-6 py-5">
+          <section className="border-b border-line px-4 py-5 sm:px-6">
             <div className="mb-2 text-xs font-medium text-ink-2">带密钥的链接</div>
             <UrlRow url={url} secret />
             <p className="mt-2 text-xs text-ink-3">
@@ -390,7 +390,7 @@ function PassSection({
 }) {
   const [downloading, setDownloading] = useState(false);
   return (
-    <section className="border-b border-line px-6 py-6">
+    <section className="border-b border-line px-4 py-6 sm:px-6">
       <AccessPass info={info} flipped={flipped} onFlip={() => setFlipped(!flipped)} />
       <div className="mt-5 flex flex-wrap justify-center gap-2">
         <Button size="sm" variant="ghost" onClick={() => setFlipped(!flipped)}>
@@ -428,7 +428,7 @@ function Examples({ url, accessKey }: { url: string; accessKey?: string }) {
   const header = accessKey ? `curl -H "X-Access-Key: ${accessKey}" \\\n  "${clean}"` : `curl "${clean}"`;
   const query = `curl "${url}"`;
   return (
-    <section className="px-6 py-5">
+    <section className="px-4 py-5 sm:px-6">
       <Tabs value={form} onValueChange={(value) => setForm(value as typeof form)}>
         <div className="mb-2 flex items-center justify-between">
           <span className="text-xs font-medium text-ink-2">调用示例</span>

@@ -135,7 +135,7 @@ function Overview() {
 
       <ActivationCard className="mb-6" />
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+      <div className="grid gap-5 md:gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <section className="relative h-[420px] overflow-hidden rounded-lg bg-surface-0 shadow-[inset_0_0_0_1px_var(--line)]">
           {endpoints.length ? (
             <Suspense fallback={<Skeleton className="size-full" />}>
@@ -163,7 +163,7 @@ function Overview() {
           </Link>
         </section>
 
-        <div className="grid content-start gap-6">
+        <div className="grid content-start gap-5 md:gap-6">
           <div className="grid grid-cols-2 gap-3">
             <Stat label="在线端点" value={counts.live} hint={`共 ${endpoints.length} 个`} />
             <Stat label="权限组" value={groups.length} hint={`${usableKeys.length} 张有效通行卡`} />
@@ -175,16 +175,16 @@ function Overview() {
             />
           </div>
           <section className="rounded-lg bg-surface-0 shadow-[inset_0_0_0_1px_var(--line)]">
-            <h2 className="flex items-center gap-2 border-b border-line px-5 py-3 text-sm font-medium">
+            <h2 className="flex items-center gap-2 border-b border-line px-4 py-3 text-sm font-medium sm:px-5">
               <AlertTriangle className="size-4 text-caution" /> 需要你注意
             </h2>
             {attention.length === 0 ? (
-              <p className="px-5 py-6 text-sm text-ink-3">没有待处理事项。</p>
+              <p className="px-4 py-6 text-sm text-ink-3 sm:px-5">没有待处理事项。</p>
             ) : (
               <ul className="divide-y divide-line">
                 {attention.map((item) => (
                   <li key={item.id}>
-                    <Link to={item.to} className="group flex gap-3 px-5 py-3 hover:bg-surface-1">
+                    <Link to={item.to} className="group flex gap-3 px-4 py-3 hover:bg-surface-1 sm:px-5">
                       <span
                         className={cn(
                           "mt-0.5 shrink-0 [&_svg]:size-4",
@@ -210,7 +210,7 @@ function Overview() {
       </div>
 
       <section className="mt-6 rounded-lg bg-surface-0 shadow-[inset_0_0_0_1px_var(--line)]">
-        <div className="flex items-center justify-between border-b border-line px-5 py-3">
+        <div className="flex items-center justify-between border-b border-line px-4 py-3 sm:px-5">
           <h2 className="text-sm font-medium">最近更新</h2>
           <Link to={appPath("/app/access")} className="inline-flex items-center gap-1 text-xs text-ink-3 hover:text-ink-1">
             <KeyRound className="size-3" /> 管理通行卡
@@ -221,7 +221,7 @@ function Overview() {
             <li key={endpoint.id}>
               <Link
                 to={appPath(`/app/endpoints${endpoint.path}`)}
-                className="flex items-center gap-3 px-5 py-2.5 hover:bg-surface-1"
+                className="flex items-center gap-3 px-4 py-2.5 hover:bg-surface-1 sm:px-5"
               >
                 <TypeGlyph type={endpoint.type} className="size-4 text-ink-2" />
                 <span className="font-mono text-sm text-ink-1">{endpoint.path}</span>

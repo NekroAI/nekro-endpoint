@@ -135,6 +135,28 @@
   }
 }
 
+/*
+ * Phones: the Signal type scale is tuned for the desktop console and runs small
+ * on narrow screens. The @theme values are inlined into the utilities, so the
+ * reading sizes are lifted here per breakpoint. (md = 48rem)
+ */
+@media (width < 48rem) {
+  .text-2xs {
+    font-size: 12px;
+    line-height: 17px;
+  }
+
+  .text-xs {
+    font-size: 13px;
+    line-height: 18px;
+  }
+
+  .text-sm {
+    font-size: 14px;
+    line-height: 20px;
+  }
+}
+
 @utility bg-field {
   background-color: var(--bg);
   background-image: radial-gradient(var(--bg-dot) 1px, transparent 1px), var(--bg-vignette);

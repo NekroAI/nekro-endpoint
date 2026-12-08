@@ -75,7 +75,7 @@ export function ContentTab({
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className={scrolls ? "scrollbar-thin min-h-0 flex-1 overflow-y-auto pb-24" : "min-h-0 flex-1"}>{editor}</div>
-      <footer className="flex h-12 shrink-0 items-center gap-3 border-t border-line px-5">
+      <footer className="flex h-12 shrink-0 items-center gap-3 border-t border-line px-4 sm:px-5">
         <AnimatePresence mode="wait" initial={false}>
           <motion.span
             key={dirty ? "dirty" : "clean"}

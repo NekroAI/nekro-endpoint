@@ -11,7 +11,7 @@ function hostOf(url: string) {
 export function FlowDiagram({ from, to, note }: { from: string; to: string; note?: string }) {
   const target = hostOf(to);
   return (
-    <div className="border-b border-line px-6 py-5">
+    <div className="border-b border-line px-4 py-5 sm:px-6">
       <div className="flex items-center gap-3 overflow-hidden">
         <Node label="访问者" detail="GET / POST …" />
         <Wire />

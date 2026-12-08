@@ -161,7 +161,7 @@ function SheetHeader({ endpoint }: { endpoint: EndpointView }) {
   const status = statusOf(endpoint);
   const [igniteKey, setIgniteKey] = useState(0);
   return (
-    <header className="shrink-0 border-b border-line px-5 pt-4 pb-4">
+    <header className="shrink-0 border-b border-line px-4 pt-4 pb-4 sm:px-5">
       <div className="flex items-start gap-3">
         <div
           className={cn(
@@ -458,7 +458,7 @@ function DirectoryPanel({ node }: { node: NamespaceNode }) {
   const children = node.children;
   return (
     <>
-      <header className="flex shrink-0 items-start gap-3 border-b border-line px-5 py-4">
+      <header className="flex shrink-0 items-start gap-3 border-b border-line px-4 py-4 sm:px-5">
         <div className="grid size-10 shrink-0 place-items-center rounded-md bg-surface-2 text-ink-3 shadow-[inset_0_0_0_1px_var(--line-strong)]">
           <DirectoryGlyph className="size-[18px]" />
         </div>

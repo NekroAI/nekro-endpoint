@@ -68,7 +68,7 @@ function Workspace() {
               <MapView />
             </Suspense>
           ) : (
-            <div className="px-3 pt-3 pb-32 md:px-5">
+            <div className="px-4 pt-3 pb-32 md:px-5">
               <ListView />
             </div>
           )}
@@ -110,7 +110,7 @@ function Toolbar() {
   }, [endpoints]);
 
   return (
-    <div className="flex shrink-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-line px-4 py-3 md:px-5">
+    <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 border-b border-line px-4 py-3 md:gap-x-4 md:px-5">
       <div className="mr-auto flex min-w-0 items-center gap-4">
         <h1 className="text-md font-semibold">端点</h1>
         <div className="hidden items-center gap-3 text-xs text-ink-3 sm:flex">
@@ -133,8 +133,8 @@ function Toolbar() {
         </div>
       </div>
 
-      <div className="flex items-center gap-2">
-        <label className="flex h-8 w-44 items-center gap-2 rounded-sm bg-surface-1 px-2.5 shadow-[inset_0_0_0_1px_var(--line-strong)] focus-within:shadow-[inset_0_0_0_1px_var(--signal),0_0_0_3px_var(--signal-soft)] md:w-56">
+      <div className="flex items-center gap-2 max-sm:w-full">
+        <label className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-sm bg-surface-1 px-2.5 shadow-[inset_0_0_0_1px_var(--line-strong)] focus-within:shadow-[inset_0_0_0_1px_var(--signal),0_0_0_3px_var(--signal-soft)] sm:w-44 sm:flex-none md:w-56">
           <Search className="size-3.5 shrink-0 text-ink-3" />
           <input
             ref={search}

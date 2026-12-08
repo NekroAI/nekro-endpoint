@@ -41,9 +41,9 @@ export function StaticEditor({
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex flex-wrap items-center gap-2 border-b border-line px-5 py-2.5">
+      <div className="flex flex-wrap items-center gap-2 border-b border-line px-4 py-2.5 sm:px-5">
         <Select value={contentType} onValueChange={(next) => onChange({ ...value, contentType: next })}>
-          <SelectTrigger className="h-7 w-56 font-mono text-xs" aria-label="Content-Type">
+          <SelectTrigger className="h-7 w-56 font-mono text-xs max-sm:w-full" aria-label="Content-Type">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -78,7 +78,7 @@ export function StaticEditor({
         </span>
       </div>
       {headersOpen && (
-        <div className="border-b border-line bg-surface-0 px-5 py-3">
+        <div className="border-b border-line bg-surface-0 px-4 py-3 sm:px-5">
           <p className="mb-2 text-xs text-ink-3">随响应一起返回的额外 HTTP 头，例如 Cache-Control。</p>
           <KeyValueEditor value={value.headers} onChange={(headers) => onChange({ ...value, headers })} addLabel="添加响应头" />
         </div>
