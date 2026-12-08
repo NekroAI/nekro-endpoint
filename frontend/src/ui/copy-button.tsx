@@ -32,9 +32,11 @@ async function writeClipboard(text: string) {
   area.style.position = "fixed";
   area.style.opacity = "0";
   document.body.appendChild(area);
-  area.select();
   try {
+    area.select();
     return document.execCommand("copy");
+  } catch {
+    return false;
   } finally {
     document.body.removeChild(area);
   }

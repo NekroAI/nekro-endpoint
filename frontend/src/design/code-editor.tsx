@@ -84,19 +84,24 @@ export type CodeEditorProps = {
  * input (and with it pasted indentation) work untouched.
  */
 function useCoarsePointer() {
-  const [coarse, setCoarse] = useState(false);
+  const [mode, setMode] = useState<"unknown" | "coarse" | "fine">("unknown");
   useEffect(() => {
     const query = window.matchMedia("(pointer: coarse)");
-    const sync = () => setCoarse(query.matches);
+    const sync = () => setMode(query.matches ? "coarse" : "fine");
     sync();
     query.addEventListener("change", sync);
     return () => query.removeEventListener("change", sync);
   }, []);
-  return coarse;
+  return mode;
 }
 
 export function CodeEditor(props: CodeEditorProps) {
-  return useCoarsePointer() ? <PlainCodeArea {...props} /> : <MonacoCodeEditor {...props} />;
+  const pointer = useCoarsePointer();
+  // Resolve the pointer before mounting either editor: rendering the Monaco
+  // path for the first frame would already start downloading its chunk on
+  // phones that never use it.
+  if (pointer === "unknown") return <EditorSkeleton />;
+  return pointer === "coarse" ? <PlainCodeArea {...props} /> : <MonacoCodeEditor {...props} />;
 }
 
 function PlainCodeArea({ value, onChange, readOnly, height = "100%", ariaLabel }: CodeEditorProps) {

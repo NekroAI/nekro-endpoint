@@ -115,7 +115,7 @@ function Overview() {
     <Page>
       <motion.header initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={glide} className="mb-10">
         <div className="mb-3 font-mono text-xs text-ink-3">/e/{user?.username}</div>
-        <h1 className="text-xl leading-snug font-semibold tracking-tight md:text-2xl md:leading-tight">
+        <h1 className="text-lg leading-snug font-semibold tracking-tight md:text-2xl md:leading-tight">
           {isLoading ? (
             <Skeleton className="h-10 w-80" />
           ) : (

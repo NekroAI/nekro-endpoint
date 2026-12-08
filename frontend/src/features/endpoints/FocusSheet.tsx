@@ -80,10 +80,20 @@ function EndpointSheet({ listed }: { listed: EndpointView }) {
   // Detail is the freshest copy; the list entry renders instantly meanwhile.
   const endpoint = detail && detail.id === listed.id ? { ...detail, isPublished: listed.isPublished } : listed;
   const { tab, setTab, setDirty } = useWorkspace();
+  const update = useUpdateEndpoint();
 
   // The draft lives here so switching tabs (which unmounts ContentTab) keeps unsaved edits.
   const [draft, setDraft] = useState(endpoint.config);
-  const [savedAt, setSavedAt] = useState<string | null>(null);
+  // The baseline the draft was last reset or adopted from; separates "the user
+  // edited the draft" from "the server moved on" when a fresh detail arrives.
+  const draftOrigin = useRef(JSON.stringify(endpoint.config));
+  // Keyed by endpoint so a save that completes after a switch cannot stamp the
+  // wrong endpoint, and cleared when the sheet moves to another endpoint.
+  const [savedAt, setSavedAt] = useState<{ id: string; at: string } | null>(null);
+  const [savePending, setSavePending] = useState(false);
+  // A ref guard: two rapid saves can both pass a state check before re-render.
+  const saveLock = useRef(false);
+  const abortSave = useRef<AbortController | null>(null);
   const baseline = JSON.stringify(endpoint.config);
   const draftBaseline = JSON.stringify(draft);
   const dirty = draftBaseline !== baseline;
@@ -95,16 +105,41 @@ function EndpointSheet({ listed }: { listed: EndpointView }) {
   }, [dirty, setDirty]);
 
   useEffect(() => {
+    // Switching endpoints: cancel the in-flight save so edits the user just
+    // confirmed discarding cannot still land on the server.
+    abortSave.current?.abort();
     setDraft(endpoint.config);
+    draftOrigin.current = JSON.stringify(endpoint.config);
     setSavedAt(null);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [endpoint.id]);
-  // Adopt server-side changes only while the local draft is clean.
+  // Leaving the endpoint (discard confirmed by the guard) cancels its save too.
+  useEffect(() => () => abortSave.current?.abort(), []);
+  // Adopt server-side changes only while the local draft is untouched.
   useEffect(() => {
-    if (draftBaseline !== baseline) return;
-    if (JSON.stringify(draft) !== baseline) setDraft(endpoint.config);
+    if (JSON.stringify(draft) !== draftOrigin.current) return;
+    draftOrigin.current = baseline;
+    setDraft(endpoint.config);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [baseline]);
+
+  const save = async (config: EndpointView["config"]) => {
+    if (saveLock.current) return;
+    saveLock.current = true;
+    setSavePending(true);
+    const controller = new AbortController();
+    abortSave.current = controller;
+    try {
+      await update.mutateAsync({ id: endpoint.id, config, signal: controller.signal });
+      setSavedAt({ id: endpoint.id, at: new Date().toISOString() });
+      toast.success(endpoint.isPublished ? "已保存，线上立即生效" : "已保存");
+    } catch (error) {
+      if (!controller.signal.aborted) toast.error("保存失败", { description: errorMessage(error) });
+    } finally {
+      saveLock.current = false;
+      setSavePending(false);
+    }
+  };
 
   return (
     <>
@@ -129,8 +164,9 @@ function EndpointSheet({ listed }: { listed: EndpointView }) {
               endpoint={endpoint}
               draft={draft}
               setDraft={setDraft}
-              savedAt={savedAt}
-              setSavedAt={setSavedAt}
+              savedAt={savedAt && savedAt.id === endpoint.id ? savedAt.at : null}
+              save={save}
+              savePending={savePending}
             />
           ) : (
             <EditorPlaceholder />

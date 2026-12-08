@@ -1,10 +1,8 @@
 import { useMemo } from "react";
 import { AnimatePresence, m as motion } from "motion/react";
 import type { DynamicProxyConfig, ProxyConfig, ScriptConfig, StaticConfig } from "../../../../../common/types";
-import { useUpdateEndpoint } from "../api";
 import type { EndpointView } from "../model";
 import { useHotkey } from "../../../lib/hotkeys";
-import { errorMessage } from "../../../lib/api";
 import { relativeTime } from "../../../lib/format";
 import { toast } from "../../../ui/toaster";
 import { Button } from "../../../ui/button";
@@ -27,47 +25,42 @@ export function ContentTab({
   draft,
   setDraft,
   savedAt,
-  setSavedAt,
+  save,
+  savePending,
 }: {
   endpoint: EndpointView;
   draft: EndpointView["config"];
   setDraft: (config: EndpointView["config"]) => void;
   savedAt: string | null;
-  setSavedAt: (at: string | null) => void;
+  save: (config: EndpointView["config"]) => Promise<void>;
+  savePending: boolean;
 }) {
-  const update = useUpdateEndpoint();
   const baseline = JSON.stringify(endpoint.config);
   const dirty = JSON.stringify(draft) !== baseline;
 
   const errors = useMemo(() => validate(endpoint, draft), [endpoint, draft]);
   const invalid = Object.keys(errors).length > 0;
 
-  const save = async () => {
-    if (!dirty || update.isPending) return;
+  const submit = async () => {
+    if (!dirty || savePending) return;
     if (invalid) {
       toast.error("还有需要修正的字段");
       return;
     }
-    try {
-      await update.mutateAsync({ id: endpoint.id, config: draft });
-      setSavedAt(new Date().toISOString());
-      toast.success(endpoint.isPublished ? "已保存，线上立即生效" : "已保存");
-    } catch (error) {
-      toast.error("保存失败", { description: errorMessage(error) });
-    }
+    await save(draft);
   };
-  useHotkey("mod+s", () => void save());
+  useHotkey("mod+s", () => void submit());
 
   const editor = (() => {
     switch (endpoint.type) {
       case "static":
-        return <StaticEditor value={draft as StaticConfig} onChange={setDraft} onSave={() => void save()} />;
+        return <StaticEditor value={draft as StaticConfig} onChange={setDraft} onSave={() => void submit()} />;
       case "proxy":
         return <ProxyEditor value={draft as ProxyConfig} onChange={setDraft} />;
       case "dynamicProxy":
         return <DynamicProxyEditor value={draft as DynamicProxyConfig} onChange={setDraft} />;
       case "script":
-        return <ScriptEditor value={draft as ScriptConfig} onChange={setDraft} onSave={() => void save()} />;
+        return <ScriptEditor value={draft as ScriptConfig} onChange={setDraft} onSave={() => void submit()} />;
     }
   })();
   const scrolls = endpoint.type === "proxy" || endpoint.type === "dynamicProxy";
@@ -103,8 +96,8 @@ export function ContentTab({
               还原
             </Button>
           )}
-          <Button size="sm" variant={dirty ? "primary" : "secondary"} disabled={!dirty || update.isPending} onClick={() => void save()}>
-            {update.isPending && <Spinner className="text-current" />}
+          <Button size="sm" variant={dirty ? "primary" : "secondary"} disabled={!dirty || savePending} onClick={() => void submit()}>
+            {savePending && <Spinner className="text-current" />}
             保存
             <span className="ml-1 hidden items-center gap-0.5 opacity-70 sm:flex">
               <Kbd className="h-4 min-w-4 bg-transparent text-current shadow-none">⌘S</Kbd>
