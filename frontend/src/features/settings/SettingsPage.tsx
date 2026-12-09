@@ -23,7 +23,7 @@ export function SettingsPage() {
     return (
       <Page className="max-w-4xl">
         <PageHeader eyebrow="设置" title="账号与偏好" description="演示环境只保留外观设置。" />
-        <div className="grid gap-6">
+        <div className="grid gap-5 md:gap-6">
           <AppearanceSection />
           <Section title="部署后还有这些" icon={<Terminal className="size-4 text-ink-3" />}>
             <ul className="grid gap-2 text-sm text-ink-2">
@@ -43,7 +43,7 @@ export function SettingsPage() {
         title="账号与偏好"
         description="管理你的账号、自动化凭据、Signal 智能助手与界面外观。"
       />
-      <div className="grid gap-6">
+      <div className="grid gap-5 md:gap-6">
         <AccountSection />
         <ManagementKeySection />
         <SignalSettings />

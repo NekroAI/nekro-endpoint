@@ -106,7 +106,7 @@ export function AccessPage() {
       ) : !groups?.length ? (
         <EmptyGroups onCreate={() => setCreating(true)} />
       ) : (
-        <div className="grid items-start gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
+        <div className="grid items-start gap-5 md:gap-6 lg:grid-cols-[300px_minmax(0,1fr)]">
           <nav aria-label="权限组" className={cn("grid gap-2", groupId && "hidden lg:grid")}>
             {groups.map((group) => (
               <GroupCard key={group.id} group={group} selected={group.id === groupId} />
@@ -191,7 +191,7 @@ function GroupDetail({ group }: { group: PermissionGroup }) {
       <GroupHeader group={group} />
 
       <div className="rounded-lg bg-surface-0 shadow-[inset_0_0_0_1px_var(--line)]">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
           <h3 className="flex items-center gap-2 text-sm font-medium">
             <KeyRound className="size-4 text-pass" /> 通行卡
             <span className="text-xs font-normal text-ink-3">{keys?.length ?? 0}</span>
@@ -219,7 +219,7 @@ function GroupDetail({ group }: { group: PermissionGroup }) {
               animate={{ height: "auto", opacity: 1 }}
               exit={{ height: 0, opacity: 0 }}
               transition={glide}
-              className="overflow-hidden px-5 pt-4"
+              className="overflow-hidden px-4 pt-4 sm:px-5"
             >
               <IssueForm
                 groupIds={[group.id]}
@@ -233,7 +233,7 @@ function GroupDetail({ group }: { group: PermissionGroup }) {
             </motion.div>
           )}
         </AnimatePresence>
-        <div className="p-5">
+        <div className="p-4 sm:p-5">
           {isLoading ? (
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {[0, 1, 2].map((index) => (
@@ -316,7 +316,7 @@ function GroupHeader({ group }: { group: PermissionGroup }) {
 
   if (editing) {
     return (
-      <div className="grid gap-3 rounded-lg bg-surface-1 p-5 shadow-[inset_0_0_0_1px_var(--line)]">
+      <div className="grid gap-3 rounded-lg bg-surface-1 p-4 sm:p-5 shadow-[inset_0_0_0_1px_var(--line)]">
         <Field label="名称">
           <Input value={name} maxLength={100} autoFocus onChange={(event) => setName(event.target.value)} />
         </Field>
@@ -535,11 +535,11 @@ function Stat({ label, value, tone }: { label: string; value: string; tone?: "ca
 
 function KeyTable({ keys, groupName }: { keys: AccessKey[]; groupName: string }) {
   return (
-    <div className="scrollbar-thin -mx-5 overflow-x-auto">
+    <div className="scrollbar-thin -mx-4 overflow-x-auto sm:-mx-5">
       <table className="w-full min-w-[720px] text-left text-sm">
         <thead className="text-2xs tracking-wide text-ink-4 uppercase">
           <tr className="border-b border-line">
-            <th className="px-5 py-2 font-medium">备注</th>
+            <th className="px-4 py-2 font-medium sm:px-5">备注</th>
             <th className="py-2 font-medium">密钥</th>
             <th className="py-2 font-medium">状态</th>
             <th className="py-2 font-medium">到期</th>
@@ -553,7 +553,7 @@ function KeyTable({ keys, groupName }: { keys: AccessKey[]; groupName: string })
             const status = keyStatus(key);
             return (
               <tr key={key.id} className="border-b border-line last:border-0 hover:bg-surface-1">
-                <td className="px-5 py-2.5">
+                <td className="px-4 py-2.5 sm:px-5">
                   <div className="text-ink-1">{key.description || "未命名"}</div>
                   <div className="text-2xs text-ink-4">{groupName}</div>
                 </td>
@@ -583,7 +583,7 @@ function GroupEndpoints({ group }: { group: PermissionGroup }) {
   const { data: endpoints, isLoading } = useGroupEndpoints(group.id);
   return (
     <div className="rounded-lg bg-surface-0 shadow-[inset_0_0_0_1px_var(--line)]">
-      <div className="flex items-center justify-between border-b border-line px-5 py-3">
+      <div className="flex items-center justify-between border-b border-line px-4 py-3 sm:px-5">
         <h3 className="flex items-center gap-2 text-sm font-medium">
           引用它的端点 <span className="text-xs font-normal text-ink-3">{endpoints?.length ?? 0}</span>
         </h3>
@@ -592,11 +592,11 @@ function GroupEndpoints({ group }: { group: PermissionGroup }) {
         </Link>
       </div>
       {isLoading ? (
-        <div className="p-5">
+        <div className="p-4 sm:p-5">
           <Skeleton className="h-8" />
         </div>
       ) : !endpoints?.length ? (
-        <p className="px-5 py-6 text-sm text-ink-3">
+        <p className="px-4 py-6 text-sm text-ink-3 sm:px-5">
           还没有端点使用这个权限组。在端点的「设置」中把它设为受保护并选择本组。
         </p>
       ) : (
@@ -605,7 +605,7 @@ function GroupEndpoints({ group }: { group: PermissionGroup }) {
             <li key={endpoint.id}>
               <Link
                 to={appPath(`/app/endpoints${endpoint.path}`)}
-                className="flex items-center gap-3 px-5 py-2.5 hover:bg-surface-1"
+                className="flex items-center gap-3 px-4 py-2.5 hover:bg-surface-1 sm:px-5"
               >
                 <TypeGlyph type={endpoint.type} className="size-4 text-ink-2" />
                 <span className="font-mono text-sm text-ink-1">{endpoint.path}</span>

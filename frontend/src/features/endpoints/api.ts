@@ -50,11 +50,12 @@ export function useCreateEndpoint() {
 export function useUpdateEndpoint() {
   const invalidate = useInvalidate();
   return useMutation({
-    mutationFn: async ({ id, ...patch }: UpdateEndpointInput & { id: string }) =>
+    mutationFn: async ({ id, signal, ...patch }: UpdateEndpointInput & { id: string; signal?: AbortSignal }) =>
       toView(
         (await requestData<{ endpoint: EndpointWire }>(`/endpoints/${encodeURIComponent(id)}`, {
           method: "PATCH",
           body: patch,
+          signal,
         })).endpoint,
       ),
     onSuccess: (endpoint) => invalidate(endpoint),

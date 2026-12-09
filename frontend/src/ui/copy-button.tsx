@@ -6,13 +6,39 @@ import { toast } from "./toaster";
 import { Tooltip } from "./tooltip";
 
 export async function copyText(text: string, label = "已复制") {
-  try {
-    await navigator.clipboard.writeText(text);
+  if (await writeClipboard(text)) {
     toast.success(label);
     return true;
+  }
+  toast.error("复制失败，请手动选择复制");
+  return false;
+}
+
+async function writeClipboard(text: string) {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      // No user gesture or permission denied; try the legacy path below.
+    }
+  }
+  // Older mobile webviews (Android WebView, in-app browsers) lack the async
+  // clipboard API. Copy is inherently imperative, so a throwaway textarea is
+  // the standard execCommand fallback; it never enters the React tree.
+  const area = document.createElement("textarea");
+  area.value = text;
+  area.setAttribute("readonly", "");
+  area.style.position = "fixed";
+  area.style.opacity = "0";
+  document.body.appendChild(area);
+  try {
+    area.select();
+    return document.execCommand("copy");
   } catch {
-    toast.error("复制失败，请手动选择复制");
     return false;
+  } finally {
+    document.body.removeChild(area);
   }
 }
 

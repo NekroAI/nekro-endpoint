@@ -1,11 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo } from "react";
 import { AnimatePresence, m as motion } from "motion/react";
 import type { DynamicProxyConfig, ProxyConfig, ScriptConfig, StaticConfig } from "../../../../../common/types";
-import { useUpdateEndpoint } from "../api";
 import type { EndpointView } from "../model";
-import { useWorkspace } from "../workspace";
 import { useHotkey } from "../../../lib/hotkeys";
-import { errorMessage } from "../../../lib/api";
 import { relativeTime } from "../../../lib/format";
 import { toast } from "../../../ui/toaster";
 import { Button } from "../../../ui/button";
@@ -23,59 +20,47 @@ function validate(endpoint: EndpointView, config: EndpointView["config"]) {
 }
 
 /** Drafted config editing with explicit save (⌘S) and a dirty guard. */
-export function ContentTab({ endpoint }: { endpoint: EndpointView }) {
-  const { setDirty } = useWorkspace();
-  const update = useUpdateEndpoint();
-  const [draft, setDraft] = useState(endpoint.config);
-  const [savedAt, setSavedAt] = useState<string | null>(null);
+export function ContentTab({
+  endpoint,
+  draft,
+  setDraft,
+  savedAt,
+  save,
+  savePending,
+}: {
+  endpoint: EndpointView;
+  draft: EndpointView["config"];
+  setDraft: (config: EndpointView["config"]) => void;
+  savedAt: string | null;
+  save: (config: EndpointView["config"]) => Promise<void>;
+  savePending: boolean;
+}) {
   const baseline = JSON.stringify(endpoint.config);
   const dirty = JSON.stringify(draft) !== baseline;
-
-  // A new endpoint, or a server-side change while clean, replaces the draft.
-  useEffect(() => {
-    setDraft(endpoint.config);
-    setSavedAt(null);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [endpoint.id]);
-  useEffect(() => {
-    if (!dirty) setDraft(endpoint.config);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [baseline]);
-
-  useEffect(() => {
-    setDirty(dirty);
-    return () => setDirty(false);
-  }, [dirty, setDirty]);
 
   const errors = useMemo(() => validate(endpoint, draft), [endpoint, draft]);
   const invalid = Object.keys(errors).length > 0;
 
-  const save = async () => {
-    if (!dirty || update.isPending) return;
+  const submit = async () => {
+    if (!dirty || savePending) return;
     if (invalid) {
       toast.error("还有需要修正的字段");
       return;
     }
-    try {
-      await update.mutateAsync({ id: endpoint.id, config: draft });
-      setSavedAt(new Date().toISOString());
-      toast.success(endpoint.isPublished ? "已保存，线上立即生效" : "已保存");
-    } catch (error) {
-      toast.error("保存失败", { description: errorMessage(error) });
-    }
+    await save(draft);
   };
-  useHotkey("mod+s", () => void save());
+  useHotkey("mod+s", () => void submit());
 
   const editor = (() => {
     switch (endpoint.type) {
       case "static":
-        return <StaticEditor value={draft as StaticConfig} onChange={setDraft} onSave={() => void save()} />;
+        return <StaticEditor value={draft as StaticConfig} onChange={setDraft} onSave={() => void submit()} />;
       case "proxy":
         return <ProxyEditor value={draft as ProxyConfig} onChange={setDraft} />;
       case "dynamicProxy":
         return <DynamicProxyEditor value={draft as DynamicProxyConfig} onChange={setDraft} />;
       case "script":
-        return <ScriptEditor value={draft as ScriptConfig} onChange={setDraft} onSave={() => void save()} />;
+        return <ScriptEditor value={draft as ScriptConfig} onChange={setDraft} onSave={() => void submit()} />;
     }
   })();
   const scrolls = endpoint.type === "proxy" || endpoint.type === "dynamicProxy";
@@ -83,7 +68,7 @@ export function ContentTab({ endpoint }: { endpoint: EndpointView }) {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className={scrolls ? "scrollbar-thin min-h-0 flex-1 overflow-y-auto pb-24" : "min-h-0 flex-1"}>{editor}</div>
-      <footer className="flex h-12 shrink-0 items-center gap-3 border-t border-line px-5">
+      <footer className="flex h-12 shrink-0 items-center gap-3 border-t border-line px-4 sm:px-5">
         <AnimatePresence mode="wait" initial={false}>
           <motion.span
             key={dirty ? "dirty" : "clean"}
@@ -111,8 +96,8 @@ export function ContentTab({ endpoint }: { endpoint: EndpointView }) {
               还原
             </Button>
           )}
-          <Button size="sm" variant={dirty ? "primary" : "secondary"} disabled={!dirty || update.isPending} onClick={() => void save()}>
-            {update.isPending && <Spinner className="text-current" />}
+          <Button size="sm" variant={dirty ? "primary" : "secondary"} disabled={!dirty || savePending} onClick={() => void submit()}>
+            {savePending && <Spinner className="text-current" />}
             保存
             <span className="ml-1 hidden items-center gap-0.5 opacity-70 sm:flex">
               <Kbd className="h-4 min-w-4 bg-transparent text-current shadow-none">⌘S</Kbd>

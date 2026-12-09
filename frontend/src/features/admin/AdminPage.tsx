@@ -62,7 +62,7 @@ function Admin() {
       <AdminRequests />
 
       <section className="mt-6 rounded-lg bg-surface-0 shadow-[inset_0_0_0_1px_var(--line)]">
-        <div className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-3">
+        <div className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3 sm:px-5">
           <h2 className="mr-auto text-sm font-medium">用户</h2>
           <label className="flex h-8 w-56 items-center gap-2 rounded-sm bg-surface-1 px-2.5 shadow-[inset_0_0_0_1px_var(--line-strong)] focus-within:shadow-[inset_0_0_0_1px_var(--signal)]">
             <Search className="size-3.5 text-ink-3" />
@@ -87,19 +87,19 @@ function Admin() {
           />
         </div>
         {isLoading ? (
-          <div className="grid gap-2 p-5">
+          <div className="grid gap-2 p-4 sm:p-5">
             {[0, 1, 2].map((index) => (
               <Skeleton key={index} className="h-10" />
             ))}
           </div>
         ) : !data?.users.length ? (
-          <p className="px-5 py-8 text-center text-sm text-ink-3">没有匹配的用户</p>
+          <p className="px-4 py-8 text-center sm:px-5 text-sm text-ink-3">没有匹配的用户</p>
         ) : (
           <div className="scrollbar-thin overflow-x-auto">
             <table className="w-full min-w-[760px] text-left text-sm">
               <thead className="text-2xs tracking-wide text-ink-4 uppercase">
                 <tr className="border-b border-line">
-                  <th className="px-5 py-2 font-medium">用户</th>
+                  <th className="px-4 py-2 font-medium sm:px-5">用户</th>
                   <th className="py-2 font-medium">角色</th>
                   <th className="py-2 font-medium">可以发布</th>
                   <th className="py-2 font-medium">最近登录</th>
@@ -194,7 +194,7 @@ function UserRow({ member, onReview }: { member: AdminUser; onReview: () => void
 
   return (
     <tr className="border-b border-line last:border-0 hover:bg-surface-1">
-      <td className="px-5 py-2.5">
+      <td className="px-4 py-2.5 sm:px-5">
         <div className="flex items-center gap-3">
           <span className="grid size-8 shrink-0 place-items-center overflow-hidden rounded-full bg-surface-3 text-xs font-semibold text-ink-2">
             {member.avatarUrl ? (
@@ -282,7 +282,7 @@ function ReviewSheet({ member, onClose }: { member: AdminUser; onClose: () => vo
         transition={glide}
         className="fixed inset-y-0 right-0 z-50 flex w-full max-w-4xl flex-col bg-surface-solid shadow-float"
       >
-        <header className="flex items-center gap-3 border-b border-line px-5 py-4">
+        <header className="flex items-center gap-3 border-b border-line px-4 py-4 sm:px-5">
           {selected ? (
             <Button size="icon-sm" variant="ghost" aria-label="返回列表" onClick={() => setSelectedId(null)}>
               <ArrowLeft />
@@ -300,7 +300,7 @@ function ReviewSheet({ member, onClose }: { member: AdminUser; onClose: () => vo
         </header>
         <div className="scrollbar-thin min-h-0 flex-1 overflow-y-auto">
           {isLoading ? (
-            <div className="grid gap-2 p-5">
+            <div className="grid gap-2 p-4 sm:p-5">
               {[0, 1, 2, 3].map((index) => (
                 <Skeleton key={index} className="h-9" />
               ))}
@@ -385,7 +385,7 @@ function ReviewDetail({ endpoint, username }: { endpoint: EndpointView; username
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex flex-wrap items-center gap-3 border-b border-line px-5 py-4">
+      <div className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-4 sm:px-5">
         <TypeGlyph type={endpoint.type} className="size-4 text-ink-2" />
         <div className="min-w-0 flex-1">
           <div className="font-medium">{endpoint.name}</div>

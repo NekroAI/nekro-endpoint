@@ -1,4 +1,4 @@
-import { lazy, Suspense, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { BeforeMount, OnMount } from "@monaco-editor/react";
 import { useAppTheme } from "../context/ThemeContextProvider";
 import { Skeleton } from "../ui/skeleton";
@@ -77,7 +77,52 @@ export type CodeEditorProps = {
   ariaLabel?: string;
 };
 
-export function CodeEditor({ value, onChange, language = "plaintext", readOnly, onSave, height = "100%", ariaLabel }: CodeEditorProps) {
+/**
+ * Monaco has no touch support: on phones the native long-press copy menu does
+ * nothing and pasted text is re-indented line by line. Coarse-pointer devices
+ * render a plain textarea instead, where native selection, clipboard and IME
+ * input (and with it pasted indentation) work untouched.
+ */
+function useCoarsePointer() {
+  const [mode, setMode] = useState<"unknown" | "coarse" | "fine">("unknown");
+  useEffect(() => {
+    const query = window.matchMedia("(pointer: coarse)");
+    const sync = () => setMode(query.matches ? "coarse" : "fine");
+    sync();
+    query.addEventListener("change", sync);
+    return () => query.removeEventListener("change", sync);
+  }, []);
+  return mode;
+}
+
+export function CodeEditor(props: CodeEditorProps) {
+  const pointer = useCoarsePointer();
+  // Resolve the pointer before mounting either editor: rendering the Monaco
+  // path for the first frame would already start downloading its chunk on
+  // phones that never use it.
+  if (pointer === "unknown") return <EditorSkeleton />;
+  return pointer === "coarse" ? <PlainCodeArea {...props} /> : <MonacoCodeEditor {...props} />;
+}
+
+function PlainCodeArea({ value, onChange, readOnly, height = "100%", ariaLabel }: CodeEditorProps) {
+  return (
+    <textarea
+      value={value}
+      readOnly={readOnly}
+      onChange={(event) => onChange?.(event.target.value)}
+      aria-label={ariaLabel}
+      spellCheck={false}
+      autoCapitalize="off"
+      autoCorrect="off"
+      autoComplete="off"
+      // Typography matches the Monaco options below so files keep their shape.
+      className="w-full resize-none bg-transparent px-5 py-4 font-mono text-[13px] leading-[21px] text-ink-1 outline-none [caret-color:var(--signal)] max-sm:text-[14px]"
+      style={{ height }}
+    />
+  );
+}
+
+function MonacoCodeEditor({ value, onChange, language = "plaintext", readOnly, onSave, height = "100%", ariaLabel }: CodeEditorProps) {
   const { themeMode } = useAppTheme();
   // Monaco binds commands once at mount; read the latest handler through a ref.
   const saveRef = useRef(onSave);
@@ -113,6 +158,8 @@ export function CodeEditor({ value, onChange, language = "plaintext", readOnly, 
           wordWrap: "on",
           tabSize: 2,
           guides: { indentation: true },
+          // Pinned parent keys hid the first lines of the file being edited.
+          stickyScroll: { enabled: false },
           overviewRulerLanes: 0,
           hideCursorInOverviewRuler: true,
           scrollbar: { verticalScrollbarSize: 8, horizontalScrollbarSize: 8, useShadows: false },
